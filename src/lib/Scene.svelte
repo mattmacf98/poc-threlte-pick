@@ -2,12 +2,36 @@
 	import { T, useTask } from '@threlte/core';
 	import { interactivity } from '@threlte/extras';
 	import { Spring } from 'svelte/motion';
+	import { Mesh, Camera, Vector3 } from 'three';
+	import {useThrelte} from '@threlte/core';
+
+	const { camera, canvas } = useThrelte();
 
 	const positions: [number, number, number][] = [
 		[-3, 0, 0],
 		[0, 0, 0],
 		[3, 0, 0]
 	];
+
+	/** One entry per cube; filled by `bind:ref` on each `<T.Mesh>`. */
+	let meshRefs = $state<(Mesh | undefined)[]>(
+		Array.from({ length: positions.length }, () => undefined)
+	);
+
+	const getClickPosition = (mesh: Mesh, camera: Camera, canvas: HTMLCanvasElement) => {
+		const vector = new Vector3();
+		//TODO: filter out meshes that are not in camera frustum
+
+		mesh.getWorldPosition(vector);
+		vector.project(camera);
+
+		const rect = canvas.getBoundingClientRect();
+
+		return {
+			x: rect.left + (vector.x + 1) / 2 * rect.width,
+			y: rect.top + (-vector.y + 1) / 2 * rect.height
+		};
+	}
 
 	let selectedIndex = $state(-1);
 
@@ -17,6 +41,14 @@
 	useTask((delta) => {
 		rotation += delta
 	})
+
+
+	export function fakeClick(index: number) {
+		const mesh = meshRefs[index];
+		if (!mesh) return;
+		const position = getClickPosition(mesh, camera.current, canvas);
+		console.log(position);
+	}
 
 </script>
 
@@ -30,6 +62,7 @@
 <!-- Three cubes side by side -->
 {#each positions as position, i (i)}
 	<T.Mesh
+		bind:ref={meshRefs[i]}
 		{position}
 		rotation.y={rotation}
 		scale={scale.current}
