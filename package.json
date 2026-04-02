@@ -39,6 +39,7 @@
 	},
 	"dependencies": {
 		"@threlte/core": "^8.5.5",
+		"@threlte/extras": "^9.14.2",
 		"@types/three": "^0.183.1",
 		"three": "^0.183.2"
 	}
