@@ -43,11 +43,10 @@
 	})
 
 
-	export function fakeClick(index: number) {
+	export function fakeClick(index: number): { x: number; y: number } | undefined {
 		const mesh = meshRefs[index];
 		if (!mesh) return;
-		const position = getClickPosition(mesh, camera.current, canvas);
-		console.log(position);
+		return getClickPosition(mesh, camera.current, canvas);
 	}
 
 </script>
