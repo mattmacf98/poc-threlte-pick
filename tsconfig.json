@@ -9,6 +9,7 @@
 		"resolveJsonModule": true,
 		"skipLibCheck": true,
 		"sourceMap": true,
+		"types": ["vitest/browser"],
 		"strict": true,
 		"moduleResolution": "bundler"
 	}

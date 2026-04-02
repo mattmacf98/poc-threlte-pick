@@ -1,19 +1,33 @@
-import { test, expect } from '@playwright/test';
-import { existsSync } from 'fs';
-import path from 'path';
+import { expect, test } from 'vitest'
+import { userEvent } from 'vitest/browser'
+import { render } from 'vitest-browser-svelte'
+import SceneInCanvas from './SceneInCanvas.svelte'
 
-test('screenshots the Threlte 3-cube scene', async ({ page }) => {
-	await page.goto('/');
+/** Viewport (client) coordinates → offset inside the canvas for Playwright `position`. */
+function viewportToCanvasPosition(
+	canvas: HTMLCanvasElement,
+	viewport: { x: number; y: number }
+): { x: number; y: number } {
+	const rect = canvas.getBoundingClientRect()
+	return {
+		x: viewport.x - rect.left,
+		y: viewport.y - rect.top
+	}
+}
 
-	// Wait for the canvas element to appear
-	await page.waitForSelector('canvas');
+test('mounts Scene inside Canvas', async () => {
+	const screen = await render(SceneInCanvas)
 
-	// Give Three.js/Threlte time to complete the first render pass
-	await page.waitForTimeout(1000);
+	expect(screen.component).toBeDefined()
 
-	const screenshotPath = path.join(process.cwd(), 'tests', 'screenshots', 'scene.png');
+	const canvas = screen.container.querySelector('canvas')
+	expect(canvas).not.toBeNull()
+	if (!canvas) return
 
-	await page.screenshot({ path: screenshotPath, fullPage: true });
+	const viewportPosition = screen.component.fakeClick(1)!
+	const local = viewportToCanvasPosition(canvas, viewportPosition)
 
-	expect(existsSync(screenshotPath)).toBe(true);
-});
+	await userEvent.click(canvas, {
+		position: local
+	})
+})
